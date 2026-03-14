@@ -50,6 +50,23 @@ $lg = np::logical_and(np::array([1, 0]), np::array([true, false]));
 print_arr2("logical_and:", $lg->getData());
 echo "dtype: " . $lg->getDType() . "\n\n";
 
+echo "add_reduce: ";
+var_export(np::add_reduce(np::array([1,2,3]))); echo "\n";
+print_arr2("add_accumulate:", np::add_accumulate(np::array([1,2,3]))->getData());
+print_arr2("add_outer:", np::add_outer(np::array([1,2]), np::array([10,20]))->getData());
+
+echo "multiply_reduce: ";
+var_export(np::multiply_reduce(np::array([1,2,3]))); echo "\n";
+print_arr2("multiply_accumulate:", np::multiply_accumulate(np::array([1,2,3]))->getData());
+print_arr2("multiply_outer:", np::multiply_outer(np::array([1,2]), np::array([3,4]))->getData());
+
+echo "\n--- Complex DType ---\n";
+$c1 = np::array([[1, 2], [3, 4]]); // normal
+$c2 = np::array([[ [1,0], [0,1] ], [ [2,0], [0,2] ]]); // complex values
+$c3 = np::add($c2, $c2);
+print_arr2("complex add:", $c3->getData());
+print_arr2("complex abs:", np::absolute($c3)->getData());
+
 // Slicing / indexing
 echo "--- Slicing / Indexing ---\n";
 $m = np::array([[1,2,3],[4,5,6]]);
@@ -97,5 +114,30 @@ $fft = np::fft($sig);
 print_arr2("fft:", $fft->getData());
 $ifft = np::ifft($fft);
 print_arr2("ifft:", $ifft->getData());
+
+echo "\n--- Random Normal ---\n";
+$n1 = np::normal(0, 1, [2,2]);
+if ($n1 instanceof \NumPHP\Core\NDArray) {
+    print_arr2("normal(0,1,[2,2]):", $n1->getData());
+} else {
+    var_export($n1); echo "\n";
+}
+
+echo "\n--- Random Poisson/Binomial ---\n";
+$p1 = np::poisson(3.0, [2,2]);
+if ($p1 instanceof \NumPHP\Core\NDArray) {
+    print_arr2("poisson(3,[2,2]):", $p1->getData());
+}
+$b1 = np::binomial(10, 0.5, [2,2]);
+if ($b1 instanceof \NumPHP\Core\NDArray) {
+    print_arr2("binomial(10,0.5,[2,2]):", $b1->getData());
+}
+
+echo "\n--- Complex exp/log/sin/cos ---\n";
+$cz = np::array([[ [0,1], [1,1] ]]);
+print_arr2("exp:", np::exp($cz)->getData());
+print_arr2("log:", np::log($cz)->getData());
+print_arr2("sin:", np::sin($cz)->getData());
+print_arr2("cos:", np::cos($cz)->getData());
 
 echo "\nNumPHP Advanced Test Script Finished.\n";

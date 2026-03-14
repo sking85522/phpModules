@@ -13,10 +13,11 @@ class NDArray
     private $strides;
     private $base;
     private $isView = false;
+    private $viewSlices = null;
 
     public function __construct($data, $dtype = null)
     {
-        if (!is_array($data) && !is_numeric($data)) {
+        if (!is_array($data) && !is_numeric($data) && !is_bool($data) && !is_string($data)) {
             throw new \InvalidArgumentException("Data must be an array or a number.");
         }
 
@@ -83,18 +84,28 @@ class NDArray
             $hasInt = false;
             $hasBool = false;
             $hasString = false;
+            $hasComplex = false;
             foreach ($data as $item) {
+                if (is_array($item) && count($item) >= 2 && is_numeric($item[0]) && is_numeric($item[1])) {
+                    $hasComplex = true;
+                    continue;
+                }
                 $t = $this->inferType($item);
+                if ($t === 'complex') $hasComplex = true;
                 if ($t === 'float') $hasFloat = true;
                 elseif ($t === 'int') $hasInt = true;
                 elseif ($t === 'bool') $hasBool = true;
                 elseif ($t === 'string') $hasString = true;
             }
+            if ($hasComplex) return 'complex';
             if ($hasString) return 'string';
             if ($hasFloat) return 'float';
             if ($hasInt) return 'int';
             if ($hasBool) return 'bool';
             return 'mixed';
+        }
+        if (is_array($data) && count($data) >= 2 && is_numeric($data[0]) && is_numeric($data[1])) {
+            return 'complex';
         }
         if (is_bool($data)) return 'bool';
         if (is_int($data)) return 'int';
@@ -126,6 +137,9 @@ class NDArray
 
     public function getData()
     {
+        if ($this->isView && $this->base instanceof NDArray && $this->viewSlices !== null) {
+            return $this->base->getSliceData($this->viewSlices);
+        }
         return $this->data;
     }
 
@@ -169,6 +183,7 @@ class NDArray
         $v->dtype = $this->dtype;
         $v->base = $this;
         $v->isView = true;
+        $v->viewSlices = null;
         return $v;
     }
 
@@ -205,6 +220,7 @@ class NDArray
         if (is_array($result)) {
             $out = new NDArray($result);
             $out->setBase($this);
+            $out->viewSlices = $idx;
             return $out;
         }
         return $result;
@@ -213,7 +229,12 @@ class NDArray
     public function set($indices, $value): void
     {
         if ($this->isView && $this->base instanceof NDArray) {
-            $this->base->set($indices, $value);
+            if ($this->viewSlices !== null) {
+                $merged = $this->mergeSlices($this->viewSlices, $indices);
+                $this->base->set($merged, $value);
+            } else {
+                $this->base->set($indices, $value);
+            }
             $this->data =& $this->base->data;
             $this->shape = $this->base->shape;
             $this->size = $this->base->size;
@@ -225,6 +246,20 @@ class NDArray
         $idx = $this->normalizeIndices($indices);
         $this->applySet($data, $idx, $value);
         $this->setData($data);
+    }
+
+    public function getSliceData($indices)
+    {
+        $idx = $this->normalizeIndices($indices);
+        return $this->applyGet($this->data, $idx);
+    }
+
+    private function mergeSlices($baseIdx, $subIdx): array
+    {
+        if (!is_array($subIdx)) {
+            $subIdx = [$subIdx];
+        }
+        return array_merge($baseIdx, $subIdx);
     }
 
     private function normalizeIndices($indices): array

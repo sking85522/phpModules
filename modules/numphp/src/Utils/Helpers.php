@@ -4,9 +4,14 @@ namespace NumPHP\Utils;
 
 class Helpers
 {
+    public static function isComplexValue($v): bool
+    {
+        return is_array($v) && count($v) >= 2 && is_numeric($v[0]) && is_numeric($v[1]);
+    }
     public static function normalizeDType(string $dtype): string
     {
         $dt = strtolower($dtype);
+        if (in_array($dt, ['complex', 'complex64', 'complex128', 'complex256'], true)) return 'complex';
         if ($dt === 'bool' || $dt === 'boolean') return 'bool';
         if (in_array($dt, ['int', 'int8', 'int16', 'int32', 'int64', 'intc', 'intp', 'uint', 'uint8', 'uint16', 'uint32', 'uint64', 'uintc', 'uintp'], true)) {
             return 'int';
@@ -22,6 +27,9 @@ class Helpers
 
     public static function inferScalarType($value): string
     {
+        if (is_array($value) && count($value) >= 2 && is_numeric($value[0]) && is_numeric($value[1])) {
+            return 'complex';
+        }
         if (is_bool($value)) return 'bool';
         if (is_int($value)) return 'int';
         if (is_float($value)) return 'float';
@@ -37,6 +45,7 @@ class Helpers
         $a = self::normalizeDType($a);
         $b = self::normalizeDType($b);
 
+        if ($a === 'complex' || $b === 'complex') return 'complex';
         if ($kind === 'compare' || $kind === 'logical') return 'bool';
         if ($kind === 'bitwise') return 'int';
         if ($kind === 'div') return 'float';
@@ -185,6 +194,37 @@ class Helpers
             $n = count($a);
             for ($i = 0; $i < $n; $i++) {
                 $out[] = self::mapBinarySameShape($a[$i], $b[$i], $fn);
+            }
+            return $out;
+        }
+        return $fn($a, $b);
+    }
+
+    public static function mapUnaryComplex($data, callable $fn)
+    {
+        if (self::isComplexValue($data)) {
+            return $fn($data);
+        }
+        if (is_array($data)) {
+            $out = [];
+            foreach ($data as $v) {
+                $out[] = self::mapUnaryComplex($v, $fn);
+            }
+            return $out;
+        }
+        return $fn([$data, 0.0]);
+    }
+
+    public static function mapBinaryComplex($a, $b, callable $fn)
+    {
+        if (self::isComplexValue($a) || self::isComplexValue($b)) {
+            return $fn($a, $b);
+        }
+        if (is_array($a)) {
+            $out = [];
+            $n = count($a);
+            for ($i = 0; $i < $n; $i++) {
+                $out[] = self::mapBinaryComplex($a[$i], $b[$i], $fn);
             }
             return $out;
         }

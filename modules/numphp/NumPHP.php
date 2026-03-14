@@ -32,6 +32,9 @@ use NumPHP\LinearAlgebra\Dot;
 use NumPHP\Random\Rand;
 use NumPHP\Random\Randn;
 use NumPHP\Random\Choice;
+use NumPHP\Random\Normal;
+use NumPHP\Random\Poisson;
+use NumPHP\Random\Binomial;
 use NumPHP\ArrayManipulation\Concatenate;
 use NumPHP\ArrayManipulation\Split;
 use NumPHP\ArrayManipulation\Vstack;
@@ -488,7 +491,22 @@ class NumPHP
      */
     public static function add(NDArray $a, NDArray $b): NDArray
     {
-        return UFunc::binary($a, $b, fn($x, $y) => $x + $y, 'arith');
+        return UFunc::binaryOp($a, $b, 'add', 'arith');
+    }
+
+    public static function add_reduce(NDArray $a)
+    {
+        return UFunc::reduce($a, fn($x, $y) => $x + $y);
+    }
+
+    public static function add_accumulate(NDArray $a): NDArray
+    {
+        return UFunc::accumulate($a, fn($x, $y) => $x + $y);
+    }
+
+    public static function add_outer(NDArray $a, NDArray $b): NDArray
+    {
+        return UFunc::outer($a, $b, fn($x, $y) => $x + $y);
     }
 
     /**
@@ -500,7 +518,7 @@ class NumPHP
      */
     public static function subtract(NDArray $a, NDArray $b): NDArray
     {
-        return UFunc::binary($a, $b, fn($x, $y) => $x - $y, 'arith');
+        return UFunc::binaryOp($a, $b, 'sub', 'arith');
     }
 
     /**
@@ -512,7 +530,22 @@ class NumPHP
      */
     public static function multiply(NDArray $a, NDArray $b): NDArray
     {
-        return UFunc::binary($a, $b, fn($x, $y) => $x * $y, 'arith');
+        return UFunc::binaryOp($a, $b, 'mul', 'arith');
+    }
+
+    public static function multiply_reduce(NDArray $a)
+    {
+        return UFunc::reduce($a, fn($x, $y) => $x * $y);
+    }
+
+    public static function multiply_accumulate(NDArray $a): NDArray
+    {
+        return UFunc::accumulate($a, fn($x, $y) => $x * $y);
+    }
+
+    public static function multiply_outer(NDArray $a, NDArray $b): NDArray
+    {
+        return UFunc::outer($a, $b, fn($x, $y) => $x * $y);
     }
 
     /**
@@ -524,7 +557,7 @@ class NumPHP
      */
     public static function divide(NDArray $a, NDArray $b): NDArray
     {
-        return UFunc::binary($a, $b, fn($x, $y) => $x / $y, 'div', 'float');
+        return UFunc::binaryOp($a, $b, 'div', 'div');
     }
 
     /**
@@ -535,7 +568,7 @@ class NumPHP
      */
     public static function sin(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => sin($x), 'float');
+        return UFunc::unaryOp($a, 'sin');
     }
 
     /**
@@ -546,7 +579,7 @@ class NumPHP
      */
     public static function cos(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => cos($x), 'float');
+        return UFunc::unaryOp($a, 'cos');
     }
 
     /**
@@ -557,7 +590,7 @@ class NumPHP
      */
     public static function tan(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => tan($x), 'float');
+        return UFunc::unaryOp($a, 'tan');
     }
 
     /**
@@ -568,7 +601,7 @@ class NumPHP
      */
     public static function exp(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => exp($x), 'float');
+        return UFunc::unaryOp($a, 'exp');
     }
 
     /**
@@ -579,7 +612,7 @@ class NumPHP
      */
     public static function log(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => log($x), 'float');
+        return UFunc::unaryOp($a, 'log');
     }
 
     /**
@@ -875,7 +908,7 @@ class NumPHP
      */
     public static function power(NDArray $a, $exponent): NDArray
     {
-        return UFunc::binary($a, $exponent, fn($x, $y) => pow($x, $y), 'power');
+        return UFunc::binaryOp($a, $exponent, 'pow', 'power');
     }
 
     /**
@@ -886,7 +919,7 @@ class NumPHP
      */
     public static function abs(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => abs($x), 'float');
+        return UFunc::unaryOp($a, 'abs');
     }
 
     /**
@@ -1167,7 +1200,7 @@ class NumPHP
      */
     public static function negative(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => -$x);
+        return UFunc::unaryOp($a, 'neg');
     }
 
     /**
@@ -1275,7 +1308,7 @@ class NumPHP
      */
     public static function sinh(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => sinh($x), 'float');
+        return UFunc::unaryOp($a, 'sinh');
     }
 
     /**
@@ -1286,7 +1319,7 @@ class NumPHP
      */
     public static function cosh(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => cosh($x), 'float');
+        return UFunc::unaryOp($a, 'cosh');
     }
 
     /**
@@ -1297,7 +1330,7 @@ class NumPHP
      */
     public static function tanh(NDArray $a): NDArray
     {
-        return UFunc::unary($a, fn($x) => tanh($x), 'float');
+        return UFunc::unaryOp($a, 'tanh');
     }
 
     /**
@@ -2812,7 +2845,7 @@ class NumPHP
     }
     public static function absolute(NDArray $a)
     {
-        return UFunc::unary($a, fn($x) => abs($x), 'float');
+        return UFunc::unaryOp($a, 'abs');
     }
 
     public static function fix(NDArray $a)
@@ -2847,22 +2880,22 @@ class NumPHP
 
     public static function real(NDArray $a)
     {
-        return Real::real($a);
+        return UFunc::unaryOp($a, 'real');
     }
 
     public static function imag(NDArray $a)
     {
-        return Imag::imag($a);
+        return UFunc::unaryOp($a, 'imag');
     }
 
     public static function conj(NDArray $a)
     {
-        return Conj::conj($a);
+        return UFunc::unaryOp($a, 'conj');
     }
 
     public static function conjugate(NDArray $a)
     {
-        return Conjugate::conjugate($a);
+        return UFunc::unaryOp($a, 'conj');
     }
 
     public static function remainder(NDArray $a, $b)
@@ -2983,6 +3016,21 @@ class NumPHP
     public static function random()
     {
         return Random::random();
+    }
+
+    public static function normal(float $loc = 0.0, float $scale = 1.0, ?array $size = null)
+    {
+        return Normal::normal($loc, $scale, $size);
+    }
+
+    public static function poisson(float $lam = 1.0, ?array $size = null)
+    {
+        return Poisson::poisson($lam, $size);
+    }
+
+    public static function binomial(int $n, float $p, ?array $size = null)
+    {
+        return Binomial::binomial($n, $p, $size);
     }
 
     public static function randint(int $low, ?int $high = null, $size = null)
@@ -4359,12 +4407,12 @@ class NumPHP
 
     public static function positive(NDArray $a)
     {
-        return UFunc::unary($a, fn($x) => +$x);
+        return UFunc::unaryOp($a, 'pos');
     }
 
     public static function pow(NDArray $a, $b)
     {
-        return UFunc::binary($a, $b, fn($x, $y) => pow($x, $y), 'power');
+        return UFunc::binaryOp($a, $b, 'pow', 'power');
     }
 
     public static function printoptions(...$args)
