@@ -44,8 +44,16 @@ print_arr3("find_peaks:", sp::find_peaks([0,1,0,2,0,1,0]));
 
 echo "integrate quad: " . \SciPHP\Integrate::quad(fn($x)=>$x*$x, 0, 1) . "\n";
 echo "integrate simps: " . \SciPHP\Integrate::simps([0,1,4]) . "\n";
+echo "integrate simpson: " . \SciPHP\Integrate::simpson([0,1,4]) . "\n";
+print_arr3("integrate cumulative_simpson:", \SciPHP\Integrate::cumulative_simpson([0,1,4,9]));
+echo "integrate romb: " . \SciPHP\Integrate::romb([0,1,4,9], 1.0) . "\n";
+echo "integrate nsum: " . \SciPHP\Integrate::nsum(fn($k)=>$k, 1, 5) . "\n";
+print_arr3("integrate quad_vec:", \SciPHP\Integrate::quad_vec(fn($x)=>[$x, $x*$x], 0, 1));
+echo "integrate tanhsinh: " . \SciPHP\Integrate::tanhsinh(fn($x)=>$x*$x, 0, 1) . "\n";
 echo "interp1d: " . \SciPHP\Interpolate::interp1d([0,1,2],[0,1,4],1.5) . "\n";
 echo "spline: " . \SciPHP\Interpolate::spline([0,1,2],[0,1,4],1.5) . "\n";
+print_arr3("differentiate jacobian:", \SciPHP\Differentiate::jacobian(fn($v)=>[$v[0]*$v[0], $v[0]+$v[1]], [2,3]));
+print_arr3("differentiate hessian:", \SciPHP\Differentiate::hessian(fn($v)=>$v[0]*$v[0]+$v[1]*$v[1], [2,3]));
 
 // Linear algebra
 $A = np::array([[1,2],[3,4]]);

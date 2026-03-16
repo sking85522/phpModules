@@ -108,12 +108,14 @@ use NumPHP\Math\Calculus\Gradient;
 use NumPHP\LinearAlgebra\Cholesky;
 use NumPHP\LinearAlgebra\Lstsq;
 use NumPHP\SignalProcessing\FFT;
+use NumPHP\SignalProcessing\Fftfreq;
 use NumPHP\Polynomial\Polyval;
 use NumPHP\Polynomial\Polyfit;
 use NumPHP\Polynomial\Roots;
 use NumPHP\LinearAlgebra\Pinv;
 use NumPHP\SignalProcessing\IFFT;
 use NumPHP\SignalProcessing\FFTShift;
+use NumPHP\SignalProcessing\Rfftfreq;
 use NumPHP\Statistics\Quantile;
 use NumPHP\Statistics\Histogram;
 use NumPHP\ArrayManipulation\Append;
@@ -1606,6 +1608,18 @@ class NumPHP
     }
 
     /**
+     * FFT sample frequencies.
+     *
+     * @param int $n
+     * @param float $d
+     * @return array
+     */
+    public static function fftfreq(int $n, float $d = 1.0): array
+    {
+        return Fftfreq::fftfreq($n, $d);
+    }
+
+    /**
      * Evaluate a polynomial at specific values.
      *
      * @param NDArray|array $p
@@ -1779,6 +1793,18 @@ class NumPHP
     public static function ifft(NDArray $a): NDArray
     {
         return IFFT::ifft($a);
+    }
+
+    /**
+     * RFFT sample frequencies.
+     *
+     * @param int $n
+     * @param float $d
+     * @return array
+     */
+    public static function rfftfreq(int $n, float $d = 1.0): array
+    {
+        return Rfftfreq::rfftfreq($n, $d);
     }
 
     /**

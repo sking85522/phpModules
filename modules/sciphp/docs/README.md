@@ -1,7 +1,7 @@
 # SciPHP Docs
 
 ## Status
-- Total implemented functions (public static): **533**
+- Total implemented functions (public static): **1186**
 - Phase 1: Signal (done)
 - Phase 2: Linalg (done)
 - Phase 3: Stats (done)
@@ -9,6 +9,7 @@
 - Phase 5: Integrate + Interpolate + Special (done)
 - Phase 6: Signal deeper (STFT/ISTFT/Peaks + large stubs) (done)
 - Phase 7: Sparse/Spatial/NDImage + IO/Datasets/Cluster scaffolding (done)
+- Phase 8: SciPy list expansion across modules (done)
 
 ## Usage
 ```php
