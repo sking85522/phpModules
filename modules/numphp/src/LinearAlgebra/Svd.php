@@ -22,7 +22,7 @@ class Svd
         $rows = count($data);
         $cols = count($data[0]);
         if ($rows !== 2 || $cols !== 2) {
-            throw new \Exception("svd only implemented for 2x2 matrices.");
+            return self::svdGeneral($data);
         }
 
         $a11 = $data[0][0];
@@ -89,6 +89,87 @@ class Svd
         $Vtarr = new NDArray([[ $V[0][0], $V[1][0] ], [ $V[0][1], $V[1][1] ]]);
 
         return [$Uarr, $Sarr, $Vtarr];
+    }
+
+    private static function svdGeneral(array $A): array
+    {
+        $m = count($A);
+        $n = count($A[0]);
+        $At = \NumPHP\LinearAlgebra\Transpose::transpose(new NDArray($A))->getData();
+        $AtA = self::matmul($At, $A);
+        [$vals, $vecs] = \NumPHP\LinearAlgebra\Eig::eig(new NDArray($AtA));
+        $eigvals = $vals->getData();
+        $V = $vecs->getData();
+
+        $sigmas = [];
+        foreach ($eigvals as $v) {
+            $sigmas[] = sqrt(max(0, $v));
+        }
+
+        // sort by sigma desc
+        $idx = range(0, count($sigmas) - 1);
+        array_multisort($sigmas, SORT_DESC, $idx);
+
+        $S = array_fill(0, count($sigmas), 0.0);
+        $Vsorted = array_fill(0, $n, array_fill(0, $n, 0.0));
+        for ($k = 0; $k < count($sigmas); $k++) {
+            $S[$k] = $sigmas[$k];
+            $src = $idx[$k];
+            for ($i = 0; $i < $n; $i++) {
+                $Vsorted[$i][$k] = $V[$i][$src] ?? 0.0;
+            }
+        }
+
+        // U = A V Sigma^{-1}
+        $U = array_fill(0, $m, array_fill(0, $n, 0.0));
+        for ($k = 0; $k < $n; $k++) {
+            $sigma = $S[$k] ?? 0.0;
+            if ($sigma == 0.0) continue;
+            for ($i = 0; $i < $m; $i++) {
+                $sum = 0.0;
+                for ($j = 0; $j < $n; $j++) {
+                    $sum += $A[$i][$j] * $Vsorted[$j][$k];
+                }
+                $U[$i][$k] = $sum / $sigma;
+            }
+        }
+
+        return [new NDArray($U), new NDArray($S), new NDArray(self::transpose2d($Vsorted))];
+    }
+
+    private static function matmul(array $A, array $B): array
+    {
+        $m = count($A);
+        $k = count($A[0]);
+        $n = count($B[0]);
+        $out = [];
+        for ($i = 0; $i < $m; $i++) {
+            $row = array_fill(0, $n, 0.0);
+            for ($j = 0; $j < $n; $j++) {
+                $sum = 0.0;
+                for ($t = 0; $t < $k; $t++) {
+                    $sum += $A[$i][$t] * $B[$t][$j];
+                }
+                $row[$j] = $sum;
+            }
+            $out[] = $row;
+        }
+        return $out;
+    }
+
+    private static function transpose2d(array $A): array
+    {
+        $m = count($A);
+        $n = count($A[0]);
+        $out = [];
+        for ($i = 0; $i < $n; $i++) {
+            $row = [];
+            for ($j = 0; $j < $m; $j++) {
+                $row[] = $A[$j][$i];
+            }
+            $out[] = $row;
+        }
+        return $out;
     }
 
     private static function eigenvectorSym2x2($a11, $a12, $a22, $lambda): array

@@ -41,8 +41,14 @@ class Qr
         for ($j = 0; $j < $n; $j++) {
             $v = $Acols[$j];
             for ($i = 0; $i < $j; $i++) {
-                $R[$i][$j] = self::dot($Qcols[$i], $Acols[$j]);
+                $R[$i][$j] = self::dot($Qcols[$i], $v);
                 $v = self::sub($v, self::scale($Qcols[$i], $R[$i][$j]));
+            }
+            // Re-orthogonalize for stability
+            for ($i = 0; $i < $j; $i++) {
+                $r = self::dot($Qcols[$i], $v);
+                $R[$i][$j] += $r;
+                $v = self::sub($v, self::scale($Qcols[$i], $r));
             }
             $norm = self::norm($v);
             $R[$j][$j] = $norm;
